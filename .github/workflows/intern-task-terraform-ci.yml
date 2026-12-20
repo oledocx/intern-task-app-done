@@ -1,0 +1,43 @@
+name: Terraform CI
+
+on:
+  push:
+    paths:
+      - 'intern-task-terraform/**'
+      - 'intern-task-app/**'
+      - '.github/workflows/intern-task-terraform-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'intern-task-terraform/**'
+      - 'intern-task-app/**'
+      - '.github/workflows/intern-task-terraform-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: intern-task-terraform/terraform
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize Terraform
+        run: terraform init -backend=false
+
+      - name: Validate Terraform
+        run: terraform validate
